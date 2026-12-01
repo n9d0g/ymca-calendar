@@ -1,4 +1,12 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>n9d0g/renovate-config"]
+  "extends": ["github>n9d0g/baseline"],
+  "packageRules": [
+    {
+      "description": "vite-plus pins its own core (the vite alias in the pnpm catalog), so they move together, whatever the version numbers say.",
+      "matchPackageNames": ["vite-plus", "@voidzero-dev/vite-plus-core", "voidzero-dev/setup-vp"],
+      "groupName": "vite-plus",
+      "groupSlug": "vite-plus"
+    }
+  ]
 }
