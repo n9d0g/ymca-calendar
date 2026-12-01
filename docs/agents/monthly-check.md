@@ -1,6 +1,6 @@
 # Monthly check: ymca-calendar
 
-The repo-specific part of the monthly check. Read it alongside the shared checklist. Run commands from the repo root after `npm ci`.
+The repo-specific part of the monthly check. Read it alongside the shared checklist. Run commands from the repo root after `vp install`.
 
 ## Extra checks
 
