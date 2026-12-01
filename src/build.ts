@@ -73,7 +73,12 @@ const CATEGORIES: Category[] = [
   { eventType: 4, slug: "child-youth-family", name: "Child Youth and Family Programs" },
   // Has had no Sessions on VirtuaGym at all (checked out to January 2027). The other
   // four Categories still catch a markup break, which would empty all of them.
-  { eventType: 5, slug: "community-leadership", name: "Community and Leadership", mayBeEmpty: true },
+  {
+    eventType: 5,
+    slug: "community-leadership",
+    name: "Community and Leadership",
+    mayBeEmpty: true,
+  },
 ];
 
 interface Space {
@@ -153,7 +158,8 @@ export async function build({
   const windowStart = addDays(today, -DAYS_BACK);
   const windowEnd = addDays(sunday, 7 * WEEKS_AHEAD);
   const weeks: string[] = [];
-  for (let week = mondayOf(windowStart); week <= windowEnd; week = addDays(week, 7)) weeks.push(week);
+  for (let week = mondayOf(windowStart); week <= windowEnd; week = addDays(week, 7))
+    weeks.push(week);
 
   const found: Found[] = [];
   const nextCache: DetailCache = {};
@@ -197,7 +203,8 @@ export async function build({
     if (missing > 0) withoutRoom.push(category.name);
     sessionTotal += sessions.length;
     missingRooms += missing;
-    for (const session of sessions) found.push({ session, category, detail: details.get(session.id) });
+    for (const session of sessions)
+      found.push({ session, category, detail: details.get(session.id) });
   }
 
   const alerts: Alert[] = [];
@@ -250,7 +257,9 @@ export async function build({
   }
   const { feeds, unknownRooms } = feedsBySpace(found, now);
   if (unknownRooms.size > 0) {
-    const rooms = [...unknownRooms].map(([room, { sessions }]) => `${room} (${sessions})`).join(", ");
+    const rooms = [...unknownRooms]
+      .map(([room, { sessions }]) => `${room} (${sessions})`)
+      .join(", ");
     const categories = new Set([...unknownRooms.values()].flatMap((u) => [...u.categories]));
     alerts.push({
       severity: "warning",
@@ -283,7 +292,9 @@ function feedsBySpace(
   now: Date,
 ): { feeds: Feed[]; unknownRooms: Map<string, { sessions: number; categories: Set<string> }> } {
   const bySpace = new Map<string, Found[]>(SPACES.map((space) => [space.slug, []]));
-  const spaceOf = new Map(SPACES.flatMap((space) => space.rooms.map((room) => [room, space.slug] as const)));
+  const spaceOf = new Map(
+    SPACES.flatMap((space) => space.rooms.map((room) => [room, space.slug] as const)),
+  );
   const unknownRooms = new Map<string, { sessions: number; categories: Set<string> }>();
   const seen = new Set<string>();
   for (const f of found) {
@@ -291,7 +302,9 @@ function feedsBySpace(
     seen.add(f.session.id);
     const room = f.detail?.room;
     if (!room) {
-      const space = SPACES.find((sp) => sp.roomlessPrograms?.some((p) => f.session.program.startsWith(p)));
+      const space = SPACES.find((sp) =>
+        sp.roomlessPrograms?.some((p) => f.session.program.startsWith(p)),
+      );
       if (space) bySpace.get(space.slug)!.push(f);
       continue;
     }
@@ -366,7 +379,11 @@ function errorMessage(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
 }
 
-function toEvent(s: ListedSession, category: Category, detail: SessionDetail | undefined): CalendarEvent {
+function toEvent(
+  s: ListedSession,
+  category: Category,
+  detail: SessionDetail | undefined,
+): CalendarEvent {
   const facts = [
     s.leader ? `Leader: ${s.leader}` : null,
     `Category: ${category.name}`,

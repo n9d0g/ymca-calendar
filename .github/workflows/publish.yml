@@ -23,16 +23,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: voidzero-dev/setup-vp@v1.22.0
         with:
           node-version-file: .node-version
-          cache: npm
-      - name: Install
-        run: npm ci
-      - name: Typecheck
-        run: npm run typecheck
+          cache: true
+      - name: Check
+        run: vp run check
       - name: Test
-        run: npm test
+        run: vp run test
       # Cache entries are immutable, so each run saves under its own key and the
       # next run restores the newest by prefix. Losing it only makes a run slower.
       - uses: actions/cache/restore@v4
@@ -43,7 +41,7 @@ jobs:
       # Exits non-zero when the build holds back, so the Pages upload and deploy
       # are skipped and the last good Feeds stay live. PR runs don't alert.
       - name: Build Feeds
-        run: npm run build
+        run: vp run build
         env:
           DISCORD_WEBHOOK_URL: ${{ github.event_name != 'pull_request' && secrets.DISCORD_WEBHOOK_URL || '' }}
       # Saved even when the build holds back, so its fetched detail pages aren't lost.

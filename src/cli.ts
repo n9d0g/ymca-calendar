@@ -21,7 +21,8 @@ const alerting = {
 };
 
 const logAlerts = (alerts: Alert[]) => {
-  for (const a of alerts) console.error(`[${a.severity}] ${a.categories.join(", ")} ${a.message}`.trim());
+  for (const a of alerts)
+    console.error(`[${a.severity}] ${a.categories.join(", ")} ${a.message}`.trim());
 };
 
 const outDir = process.argv[2] ?? "public";
