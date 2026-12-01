@@ -3,15 +3,26 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test 'test/**/*.test.ts'",
-    "typecheck": "tsc --noEmit",
-    "build": "node src/cli.ts public"
+    "build": "node src/cli.ts public",
+    "check": "vp check",
+    "format": "vp fmt",
+    "test": "vp test run",
+    "prepare": "vp config"
   },
   "dependencies": {
     "cheerio": "^1.2.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.18.0",
+      "onFail": "download"
+    }
   }
 }

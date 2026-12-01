@@ -32,7 +32,12 @@ export function parseWeek(html: string): ListedSession[] {
 
     const day = node.attr("class")?.match(/internal-event-day-(\d{2})-(\d{2})-(\d{4})/);
     if (!day) throw new Error(`Session ${id} has no day marker`);
-    const [start, end] = node.find(".time").first().text().split("-").map((t) => to24Hour(t));
+    const [start, end] = node
+      .find(".time")
+      .first()
+      .text()
+      .split("-")
+      .map((t) => to24Hour(t));
     if (!start || !end) throw new Error(`Session ${id} has no time range`);
 
     const leader = node.find(".instructor").first().text().trim();

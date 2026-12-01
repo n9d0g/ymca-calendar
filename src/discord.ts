@@ -12,7 +12,11 @@ const HEADINGS: Record<Alert["severity"], string> = {
 export function formatAlert(alert: Alert, runUrl: string | undefined): string {
   const lines = [`**${HEADINGS[alert.severity]}**`, alert.message];
   if (alert.categories.length > 0) lines.push(`Categories: ${alert.categories.join(", ")}`);
-  lines.push(alert.published ? "Feeds were published." : "Feeds were held back; the last good Feeds stay live.");
+  lines.push(
+    alert.published
+      ? "Feeds were published."
+      : "Feeds were held back; the last good Feeds stay live.",
+  );
   if (runUrl) lines.push(`Run: ${runUrl}`);
   const content = lines.join("\n");
   return content.length <= MAX_CONTENT ? content : `${content.slice(0, MAX_CONTENT - 1)}…`;
@@ -37,7 +41,10 @@ export async function postAlerts(
       const res = await fetch(webhookUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content: formatAlert(alert, runUrl), allowed_mentions: { parse: [] } }),
+        body: JSON.stringify({
+          content: formatAlert(alert, runUrl),
+          allowed_mentions: { parse: [] },
+        }),
         signal: AbortSignal.timeout(15_000),
       });
       if (!res.ok) console.error(`Discord alert failed: ${res.status} ${res.statusText}`);

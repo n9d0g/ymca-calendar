@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { test } from "vite-plus/test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { build } from "../src/build.ts";
@@ -44,7 +44,8 @@ function allPages(): Record<string, string> {
     [detailUrl(AQUAFIT_MON)]: fixture("detail-aquafit.html"),
   };
   for (let eventType = 1; eventType <= 5; eventType++) {
-    for (const week of WEEKS) pages[weekUrl(eventType, week)] = CAPTURED_WEEKS[weekUrl(eventType, week)] ?? EMPTY_WEEK;
+    for (const week of WEEKS)
+      pages[weekUrl(eventType, week)] = CAPTURED_WEEKS[weekUrl(eventType, week)] ?? EMPTY_WEEK;
   }
   return pages;
 }
@@ -75,7 +76,8 @@ function fakeFetcher(
   return Object.assign(fetcher, { requested });
 }
 
-const buildWith = (input: Partial<BuildInput> = {}) => build({ fetch: fakeFetcher(), now: NOW, ...input });
+const buildWith = (input: Partial<BuildInput> = {}) =>
+  build({ fetch: fakeFetcher(), now: NOW, ...input });
 
 /** Minimal iCalendar reader: unfolds lines and returns each VEVENT as a property map. */
 function parseEvents(ics: string): Array<Record<string, string>> {
@@ -100,7 +102,8 @@ const feedIn = (feeds: Array<{ slug: string; ics: string }>, slug: string) => {
   assert.ok(feed, `no ${slug} feed`);
   return feed;
 };
-const eventsIn = (feeds: Array<{ slug: string; ics: string }>, slug: string) => parseEvents(feedIn(feeds, slug).ics);
+const eventsIn = (feeds: Array<{ slug: string; ics: string }>, slug: string) =>
+  parseEvents(feedIn(feeds, slug).ics);
 const allEvents = (feeds: Array<{ ics: string }>) => feeds.flatMap((f) => parseEvents(f.ics));
 const uidOf = (sessionId: string) => `${sessionId}@ymca-calendar`;
 const eventFor = (feeds: Array<{ slug: string; ics: string }>, slug: string, sessionId: string) => {
@@ -155,7 +158,8 @@ test("publishes one Feed per Space, each with its calendar name", async () => {
 
 test("includes every real Session in the window and ignores filler slots", async () => {
   const { feeds } = await buildWith();
-  const realSessions = (html: string) => html.match(/openScheduleModal\('\/classes\/class\//g)?.length ?? 0;
+  const realSessions = (html: string) =>
+    html.match(/openScheduleModal\('\/classes\/class\//g)?.length ?? 0;
   const expected = Object.values(CAPTURED_WEEKS).reduce((n, html) => n + realSessions(html), 0);
   const events = allEvents(feeds);
   assert.equal(events.length, expected);
@@ -171,8 +175,14 @@ test("excludes Sessions more than 7 days old", async () => {
   const monday = idsOn(html, "16-11-2026");
   const tuesday = idsOn(html, "17-11-2026");
   assert.ok(monday.length > 0 && tuesday.length > 0);
-  assert.ok(monday.every((id) => !uids.has(`${id}@ymca-calendar`)), "Mon 2026-11-16 is outside the window");
-  assert.ok(tuesday.every((id) => uids.has(`${id}@ymca-calendar`)), "Tue 2026-11-17 is inside the window");
+  assert.ok(
+    monday.every((id) => !uids.has(`${id}@ymca-calendar`)),
+    "Mon 2026-11-16 is outside the window",
+  );
+  assert.ok(
+    tuesday.every((id) => uids.has(`${id}@ymca-calendar`)),
+    "Tue 2026-11-17 is inside the window",
+  );
 });
 
 test("excludes Sessions beyond 2 weeks after the current week", async () => {
@@ -184,8 +194,14 @@ test("excludes Sessions beyond 2 weeks after the current week", async () => {
   const lastDay = idsOn(html, "13-12-2026");
   const beyond = idsOn(html).filter((id) => !lastDay.includes(id));
   assert.ok(lastDay.length > 0 && beyond.length > 0);
-  assert.ok(lastDay.every((id) => uids.has(`${id}@ymca-calendar`)), "Sun 2026-12-13 is inside the window");
-  assert.ok(beyond.every((id) => !uids.has(`${id}@ymca-calendar`)), "after Sun 2026-12-13 is outside");
+  assert.ok(
+    lastDay.every((id) => uids.has(`${id}@ymca-calendar`)),
+    "Sun 2026-12-13 is inside the window",
+  );
+  assert.ok(
+    beyond.every((id) => !uids.has(`${id}@ymca-calendar`)),
+    "after Sun 2026-12-13 is outside",
+  );
 });
 
 test("publishes an empty Community and Leadership Category without holding back", async () => {
@@ -211,20 +227,26 @@ test("lists a Feed's events in start order", async () => {
 // --- Spaces
 
 test("gathers a Space's Sessions from every Category", async () => {
-  const { feeds } = await buildWith({ fetch: fakeFetcher(allPages(), detailPage("Gym 2", "A Program.")) });
-  const categories = new Set(eventsIn(feeds, "gyms").map((e) => e.DESCRIPTION!.match(/Category: ([^\\]+)/)?.[1]));
-  assert.deepEqual([...categories].sort(), [
-    "Adult Recreational Sports",
-    "Aquatics",
-    "Child Youth and Family Programs",
-    "Group Fitness",
-  ]);
+  const { feeds } = await buildWith({
+    fetch: fakeFetcher(allPages(), detailPage("Gym 2", "A Program.")),
+  });
+  const categories = new Set(
+    eventsIn(feeds, "gyms").map((e) => e.DESCRIPTION!.match(/Category: ([^\\]+)/)?.[1]),
+  );
+  assert.deepEqual(
+    [...categories].sort((a, b) => String(a).localeCompare(String(b))),
+    ["Adult Recreational Sports", "Aquatics", "Child Youth and Family Programs", "Group Fitness"],
+  );
 });
 
 test("puts Gym 1, Gym 2, and Gym 1 and 2 Sessions in the Gyms Feed, each showing its own Room", async () => {
   const html = fixture("week-3-adult-recreational-sports-2026-11-23.html");
   const [a, b] = idsOn(html);
-  const pages = { ...allPages(), [detailUrl(a!)]: detailPage("Gym 1", "x"), [detailUrl(b!)]: detailPage("Gym 2", "x") };
+  const pages = {
+    ...allPages(),
+    [detailUrl(a!)]: detailPage("Gym 1", "x"),
+    [detailUrl(b!)]: detailPage("Gym 2", "x"),
+  };
   const { feeds } = await buildWith({ fetch: fakeFetcher(pages) });
   assert.equal(eventFor(feeds, "gyms", a!).LOCATION, "Gym 1");
   assert.equal(eventFor(feeds, "gyms", b!).LOCATION, "Gym 2");
@@ -232,8 +254,13 @@ test("puts Gym 1, Gym 2, and Gym 1 and 2 Sessions in the Gyms Feed, each showing
 });
 
 test("puts Strength and Conditioning Room Sessions in the Studio 2 Feed, keeping their Room", async () => {
-  const [id] = idsOn(fixture("week-1-group-fitness-2026-11-23.html")).filter((i) => i !== MUSCLEFIT_FRI);
-  const pages = { ...allPages(), [detailUrl(id!)]: detailPage("Strength and Conditioning Room", "x") };
+  const [id] = idsOn(fixture("week-1-group-fitness-2026-11-23.html")).filter(
+    (i) => i !== MUSCLEFIT_FRI,
+  );
+  const pages = {
+    ...allPages(),
+    [detailUrl(id!)]: detailPage("Strength and Conditioning Room", "x"),
+  };
   const { feeds, alerts } = await buildWith({ fetch: fakeFetcher(pages) });
   assert.deepEqual(alerts, []);
   assert.equal(eventFor(feeds, "studio-2", id!).LOCATION, "Strength and Conditioning Room");
@@ -241,7 +268,10 @@ test("puts Strength and Conditioning Room Sessions in the Studio 2 Feed, keeping
 
 test("puts Pickleball League in the Gyms Feed, though VirtuaGym gives it no Room", async () => {
   const league = "1483451459-6aecd6a5617659-40640508"; // Pickleball League (18+yrs) ⓡ
-  const pages = { ...allPages(), [detailUrl(league)]: '<div class="event-description-holder"><p>League.</p></div>' };
+  const pages = {
+    ...allPages(),
+    [detailUrl(league)]: '<div class="event-description-holder"><p>League.</p></div>',
+  };
   const { feeds, alerts } = await buildWith({ fetch: fakeFetcher(pages) });
   assert.deepEqual(alerts, []);
   const event = eventFor(feeds, "gyms", league);
@@ -299,7 +329,10 @@ test("keeps ⓢ in the title and says Sign-up required, with AquaFit in the Pool
   const aquaFit = eventFor(feeds, "pool", AQUAFIT_MON);
   assert.equal(aquaFit.SUMMARY, "AquaFit (Combo) ⓢ");
   assert.equal(aquaFit.LOCATION, "Pool");
-  assert.match(aquaFit.DESCRIPTION!, /^Leader: Nick Wilcox\\nCategory: Aquatics\\nSign-up required\\n\\nYMCA AquaFit/);
+  assert.match(
+    aquaFit.DESCRIPTION!,
+    /^Leader: Nick Wilcox\\nCategory: Aquatics\\nSign-up required\\n\\nYMCA AquaFit/,
+  );
 });
 
 test("says Registration required for a ⓡ Program", async () => {
@@ -324,7 +357,8 @@ test("names the Category in every event's description", async () => {
   for (const [file, name] of weeks) {
     const ids = idsOn(fixture(file));
     assert.ok(ids.length > 0, `no ${name} Sessions`);
-    for (const id of ids) assert.match(byUid.get(uidOf(id))?.DESCRIPTION ?? "", new RegExp(`Category: ${name}`), id);
+    for (const id of ids)
+      assert.match(byUid.get(uidOf(id))?.DESCRIPTION ?? "", new RegExp(`Category: ${name}`), id);
   }
 });
 
@@ -391,7 +425,11 @@ test("leaves a Session out of every Feed when its detail page fails to load", as
   const { decision, feeds, detailCache } = await buildWith({ fetch });
   assert.equal(decision, "publish");
   assert.ok(allEvents(feeds).every((e) => e.UID !== uidOf(MUSCLEFIT_FRI)));
-  assert.equal(detailCache[MUSCLEFIT_FRI], undefined, "a failed page isn't cached, so it's retried");
+  assert.equal(
+    detailCache[MUSCLEFIT_FRI],
+    undefined,
+    "a failed page isn't cached, so it's retried",
+  );
 });
 
 // --- Hold back
@@ -404,7 +442,10 @@ test("publishes with no alerts on an ordinary success", async () => {
 
 test("holds back with a failure alert when a Category has no Sessions this week", async () => {
   // A page whose markup no longer matches, as after a VirtuaGym redesign.
-  const fetch = fakeFetcher({ ...allPages(), [weekUrl(2, "2026-11-23")]: "<html><body><p>Schedule</p></body></html>" });
+  const fetch = fakeFetcher({
+    ...allPages(),
+    [weekUrl(2, "2026-11-23")]: "<html><body><p>Schedule</p></body></html>",
+  });
   const { decision, feeds, alerts } = await buildWith({ fetch });
   assert.equal(decision, "hold-back");
   assert.deepEqual(feeds, []);
@@ -443,7 +484,10 @@ test("treats a missing state as a first run, with no warnings", async () => {
   assert.equal(decision, "publish");
   assert.deepEqual(alerts, []);
   assert.equal(state.failed, false);
-  assert.equal(state.sessionCounts["group-fitness"], idsOn(fixture("week-1-group-fitness-2026-11-23.html")).length);
+  assert.equal(
+    state.sessionCounts["group-fitness"],
+    idsOn(fixture("week-1-group-fitness-2026-11-23.html")).length,
+  );
   assert.equal(state.sessionCounts["community-leadership"], 0);
 });
 
@@ -458,7 +502,10 @@ test("two consecutive successful runs produce no alerts", async () => {
 test("warns, and still publishes, when a Category's Session count more than halves", async () => {
   const { state: normal } = await buildWith();
   const count = normal.sessionCounts.aquatics!;
-  const previousState = { sessionCounts: { ...normal.sessionCounts, aquatics: count * 2 + 1 }, failed: false };
+  const previousState = {
+    sessionCounts: { ...normal.sessionCounts, aquatics: count * 2 + 1 },
+    failed: false,
+  };
 
   const { decision, feeds, alerts, state } = await buildWith({ previousState });
   assert.equal(decision, "publish");
@@ -473,7 +520,10 @@ test("warns, and still publishes, when a Category's Session count more than halv
 
 test("doesn't warn when a Category's Session count falls by exactly half", async () => {
   const { state: normal } = await buildWith();
-  const previousState = { sessionCounts: { ...normal.sessionCounts, aquatics: normal.sessionCounts.aquatics! * 2 }, failed: false };
+  const previousState = {
+    sessionCounts: { ...normal.sessionCounts, aquatics: normal.sessionCounts.aquatics! * 2 },
+    failed: false,
+  };
   const { alerts } = await buildWith({ previousState });
   assert.deepEqual(alerts, []);
 });
@@ -498,8 +548,11 @@ test("doesn't warn when 10% or fewer of Sessions have no Room", async () => {
   // Online Sessions have no Room on VirtuaGym; a few of them are normal.
   const pages = allPages();
   const ids = [...new Set(Object.values(CAPTURED_WEEKS).flatMap((html) => idsOn(html)))];
-  const roomless = ids.filter((id) => id !== MUSCLEFIT_FRI && id !== AQUAFIT_MON).slice(0, Math.floor(ids.length * 0.1));
-  for (const id of roomless) pages[detailUrl(id)] = '<div class="event-description-holder"><p>Online.</p></div>';
+  const roomless = ids
+    .filter((id) => id !== MUSCLEFIT_FRI && id !== AQUAFIT_MON)
+    .slice(0, Math.floor(ids.length * 0.1));
+  for (const id of roomless)
+    pages[detailUrl(id)] = '<div class="event-description-holder"><p>Online.</p></div>';
   const { alerts } = await buildWith({ fetch: fakeFetcher(pages) });
   assert.ok(roomless.length > 0);
   assert.deepEqual(alerts, []);
