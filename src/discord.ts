@@ -9,7 +9,7 @@ const HEADINGS: Record<Alert["severity"], string> = {
   recovered: "🟢 YMCA Feeds: recovered",
 };
 
-export function formatAlert(alert: Alert, runUrl: string | undefined): string {
+function formatAlert(alert: Alert, runUrl: string | undefined): string {
   const lines = [`**${HEADINGS[alert.severity]}**`, alert.message];
   if (alert.categories.length > 0) lines.push(`Categories: ${alert.categories.join(", ")}`);
   lines.push(

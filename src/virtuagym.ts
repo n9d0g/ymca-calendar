@@ -2,7 +2,7 @@ import * as cheerio from "cheerio";
 import { to24Hour } from "./time.ts";
 
 /** McDonald Family YMCA's VirtuaGym club id (see ADR-0001). */
-export const CLUB_ID = "90765";
+const CLUB_ID = "90765";
 const ORIGIN = "https://ymcamcdonald.virtuagym.com";
 
 /** A Session as listed on a VirtuaGym week page. */
