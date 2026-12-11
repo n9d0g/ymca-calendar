@@ -30,7 +30,7 @@ jobs:
       pull-requests: read
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy-retry.outputs.page_url }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -82,33 +82,53 @@ jobs:
           path: .state
           key: state-${{ github.run_id }}-${{ github.run_attempt }}
 
+      # Named per attempt: a re-run keeps the earlier attempt's artifact, and
+      # deploy-pages refuses to pick between two of the same name.
       - name: Upload Feeds
         id: upload
         uses: actions/upload-pages-artifact@v5
         with:
           path: public
+          name: github-pages-${{ github.run_attempt }}
 
+      # GitHub's artifact list can lag the upload by a moment, so deploy-pages
+      # sometimes finds no artifact. It fails before deploying anything, so one
+      # retry after a pause is safe.
       - name: Deploy to GitHub Pages
         id: deploy
+        continue-on-error: true
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+
+      - name: Wait before retrying the deploy
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 30
+
+      - name: Deploy to GitHub Pages (retry)
+        id: deploy-retry
+        if: steps.deploy.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
 
       # Scheduled runs post only when the deploy itself fails: a held-back build
       # already alerts from the build step, and a success every 6 hours would
       # drown out real alerts.
       - name: Notify Discord
-        if: always() && (github.event_name != 'schedule' || steps.upload.outcome == 'failure' || steps.deploy.outcome == 'failure')
+        if: always() && (github.event_name != 'schedule' || steps.upload.outcome == 'failure' || steps.deploy-retry.outcome == 'failure')
         uses: n9d0g/baseline/actions/notify-discord@main
         with:
           webhook-url: ${{ secrets.DISCORD_WEBHOOK_URL }}
           site-name: ${{ env.SITE_NAME }}
-          site-url: ${{ steps.deploy.outputs.page_url || env.DEPLOY_URL }}
+          site-url: ${{ steps.deploy.outputs.page_url || steps.deploy-retry.outputs.page_url || env.DEPLOY_URL }}
           steps: |
             Checks=${{ steps.check.outcome }}
             Tests=${{ steps.test.outcome }}
             Build=${{ steps.build.outcome }}
             Upload=${{ steps.upload.outcome }}
-            Deploy=${{ steps.deploy.outcome }}
-          deployed: ${{ steps.deploy.outcome }}
+            Deploy=${{ steps.deploy.outcome == 'failure' && steps.deploy-retry.outcome || steps.deploy.outcome }}
+          deployed: ${{ steps.deploy.outcome == 'failure' && steps.deploy-retry.outcome || steps.deploy.outcome }}
           job-status: ${{ job.status }}
           # Pushes say nothing; a manual or scheduled run says which.
           fields: >-
