@@ -27,14 +27,14 @@ export interface BuildInput {
   previousState?: RunState;
 }
 
-export interface Feed {
+interface Feed {
   slug: string;
   filename: string;
   ics: string;
 }
 
 /** "publish" replaces the live Feeds; "hold-back" keeps the last good ones live. */
-export type Decision = "publish" | "hold-back";
+type Decision = "publish" | "hold-back";
 
 export interface Alert {
   severity: "failure" | "warning" | "recovered";
