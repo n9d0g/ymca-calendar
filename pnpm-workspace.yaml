@@ -3,6 +3,8 @@ catalog:
   vite-plus: 1.8.0
 overrides:
   vite@*: "catalog:"
+  # A security fix cheerio hasn't taken yet; drop it once it has.
+  css-what@<8.1.0: ^8.1.0
 peerDependencyRules:
   allowAny:
     - vite
