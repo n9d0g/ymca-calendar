@@ -35,13 +35,13 @@ A pre-commit hook (`.vite-hooks/pre-commit`) fixes formatting and lint in staged
 ## CI
 
 - **Pull requests** run the `check` and `test` scripts through the shared workflow in [n9d0g/baseline](https://github.com/n9d0g/baseline) (`.github/workflows/ci.yml`). `main` requires that check to pass. The repo follows that baseline: same scripts, CI and docs as the other code repos.
-- **Publish Feeds** (`.github/workflows/publish.yml`) builds and deploys the Feeds to GitHub Pages on every push to `main`, every 6 hours (`:17`), and by hand. Runs go one at a time and are never cancelled:
+- **Publish Feeds** (`.github/workflows/publish.yml`) builds and deploys the Feeds to GitHub Pages on every push to `main`, on a schedule, and by hand. The schedule asks for every 2 hours (`:17`), but GitHub skips many of those runs, so expect a few a day. Runs go one at a time and are never cancelled:
   1. on a push, check and test, skipped when a passing PR CI run already tested exactly this code (n9d0g/baseline's `actions/tested`)
   2. build the Feeds, restoring and saving `.state/` (the detail-page cache and the last run's counts) through the Actions cache
   3. upload and deploy to Pages
   4. a Discord notification (n9d0g/baseline's `actions/notify-discord`)
 - **Holding back:** when a Category comes back empty or a week page can't be fetched, the build exits non-zero and nothing is deployed, so the last good Feeds stay live. The build posts its own alert (failure, warning or recovered) to Discord.
-- **Notifications:** pushes and manual runs always post the deploy's outcome. Scheduled runs post only when the upload or deploy fails, so a success every 6 hours doesn't drown out real alerts.
+- **Notifications:** pushes and manual runs always post the deploy's outcome. Scheduled runs post only when the upload or deploy fails, so routine successes don't drown out real alerts.
 - **Merging:** pull requests are squash-merged only, and PR titles are conventional commits with a gitmoji shortcode. The repo isn't versioned: there are no tags or Releases.
 
 GitHub Actions secret: `DISCORD_WEBHOOK_URL`. Without it, alerts and notifications are skipped.
