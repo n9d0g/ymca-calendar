@@ -4,8 +4,8 @@ The repo-specific part of the monthly check. Read it alongside the shared checkl
 
 ## Extra checks
 
-- **Publish Feeds is running and succeeding.** It runs every 6 hours, so the last month should show about 120 scheduled runs.
-  `gh run list --workflow publish.yml --event schedule --limit 30`
+- **Publish Feeds is running and succeeding.** It's scheduled every 2 hours, but GitHub skips many runs (#25). Expect at least two a day; gaps of more than 12 hours are a finding, and the surer fix is an outside trigger.
+  `gh run list --workflow publish.yml --event schedule --limit 100`
   Any `failure` is a held-back build or a crash: open it with `gh run view <id> --log-failed` and look for which Category came back empty.
 - **The published Feeds are reachable.** Each should print `200`:
   `for s in pool gyms studio-1 studio-2; do curl -s -o /dev/null -w "$s %{http_code}\n" https://n9d0g.github.io/ymca-calendar/$s.ics; done`

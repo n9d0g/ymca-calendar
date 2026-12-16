@@ -1,10 +1,12 @@
 name: Publish Feeds
 
 # Pull requests are checked by ci.yml. This only publishes: on every push to
-# main, every 6 hours, and by hand.
+# main, every 2 hours, and by hand.
 on:
   schedule:
-    - cron: "17 */6 * * *" # every 6 hours, off the top of the hour
+    # Every 2 hours, off the top of the hour. GitHub skips most of these: asking
+    # for every 6 hours got one about every 18 (#25).
+    - cron: "17 */2 * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -113,7 +115,7 @@ jobs:
           artifact_name: github-pages-${{ github.run_attempt }}
 
       # Scheduled runs post only when the deploy itself fails: a held-back build
-      # already alerts from the build step, and a success every 6 hours would
+      # already alerts from the build step, and every success would
       # drown out real alerts.
       - name: Notify Discord
         if: always() && (github.event_name != 'schedule' || steps.upload.outcome == 'failure' || steps.deploy-retry.outcome == 'failure')
