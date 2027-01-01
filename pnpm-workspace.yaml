@@ -3,6 +3,8 @@ catalog:
   vite-plus: 1.12.0
 overrides:
   vite@*: "catalog:"
+  # A security fix that vitest pins past; drop it once it moves on.
+  ws@>=8.0.0 <8.23.4: ^8.23.4
   # A security fix cheerio hasn't taken yet; drop it once it has.
   css-what@<8.1.0: ^8.1.0
 peerDependencyRules:
